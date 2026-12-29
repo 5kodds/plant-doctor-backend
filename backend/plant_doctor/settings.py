@@ -4,6 +4,7 @@ Django settings for plant_doctor project.
 import os
 import dj_database_url
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -20,12 +21,6 @@ else:
     print("🟡 (settings.py) .env file not found, relying on system environment variables.")
 # --- END: Load .env file ---
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
-if not SECRET_KEY:
-    print("🔴 WARNING: (settings.py) DJANGO_SECRET_KEY environment variable not found. Using default (INSECURE for prod).")
-    SECRET_KEY = 'your_temporary_insecure_development_key_make_sure_this_is_not_used_in_prod_or_vercel'
-
 # DEBUG mode
 # For Vercel, set DEBUG=False via an environment variable.
 # For local Codespaces dev, if DEBUG is not in .env, it defaults to True here for convenience.
@@ -35,6 +30,14 @@ if DEBUG:
     print("🟡 (settings.py) DEBUG mode is ON.")
 else:
     print("🟢 (settings.py) DEBUG mode is OFF.")
+
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DEBUG is off.")
+    print("🟡 (settings.py) DJANGO_SECRET_KEY not set. Using a development-only key.")
+    SECRET_KEY = 'development-only-key-never-used-when-debug-is-off'
 
 
 # ALLOWED_HOSTS
